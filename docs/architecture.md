@@ -49,4 +49,13 @@ Before lock, organizers can generate and reroll previews. Lock is confirmed in t
 - Organizer email confirmation and password policy depend on Supabase Auth project settings. Configure the deployed callback origin in Auth URL settings before public use.
 - V1 uses per-invitation PIN throttling. It does not implement a global IP reputation service.
 - No email or SMS delivery is configured. Organizers copy invitation links and distribute them themselves.
+
+## Technical references
+
+- [Next.js Proxy convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy)
+- [Supabase Auth with Next.js server-side rendering](https://supabase.com/docs/guides/auth/server-side/nextjs)
+- [Supabase PostgreSQL Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Supabase database security advisors](https://supabase.com/docs/guides/database/database-linter)
+- [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [Node.js cryptographic random bytes](https://nodejs.org/api/crypto.html#cryptorandombytessize-callback)
 - Database `SECURITY DEFINER` functions are intentionally exposed only for the operations above; security tests should verify both grants and returned data boundaries.
