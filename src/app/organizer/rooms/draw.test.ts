@@ -38,4 +38,39 @@ describe("Secret Santa matching", () => {
       expect(exclusions.has(`${giver}:${recipient}`)).toBe(false);
     }
   });
+
+  it("agrees with an exhaustive oracle for every four-person exclusion graph", () => {
+    const ids = ["a", "b", "c", "d"];
+    const possibleExclusions = ids.flatMap((giver) => ids.filter((recipient) => recipient !== giver).map((recipient) => `${giver}:${recipient}`));
+
+    for (let mask = 0; mask < 2 ** possibleExclusions.length; mask += 1) {
+      const exclusions = new Set(possibleExclusions.filter((_, index) => (mask & (1 << index)) !== 0));
+      const assigned = new Set<string>();
+
+      function canComplete(index: number): boolean {
+        if (index === ids.length) return true;
+        const giver = ids[index];
+        for (const recipient of ids) {
+          if (giver === recipient || exclusions.has(`${giver}:${recipient}`) || assigned.has(recipient)) continue;
+          assigned.add(recipient);
+          if (canComplete(index + 1)) return true;
+          assigned.delete(recipient);
+        }
+        return false;
+      }
+
+      const expected = canComplete(0);
+      const draw = makeSecretSantaDraw(ids, exclusions);
+      expect(draw !== null, `exclusion graph ${mask}`).toBe(expected);
+      if (draw) {
+        expect(Object.keys(draw).sort()).toEqual([...ids].sort());
+        expect(new Set(Object.values(draw)).size).toBe(ids.length);
+        for (const [giver, recipient] of Object.entries(draw)) {
+          expect(giver).not.toBe(recipient);
+          expect(exclusions.has(`${giver}:${recipient}`)).toBe(false);
+        }
+      }
+      assigned.clear();
+    }
+  });
 });
