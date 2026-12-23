@@ -58,4 +58,6 @@ The default `secret-santa.vercel.app` name was already owned by another Vercel p
 
 ## Recovery and backups
 
-Supabase project backups and point-in-time recovery availability depend on the project’s current plan and dashboard configuration. Verify the configured retention and recovery window in Supabase before using V1 for an important exchange. Keep migrations in Git as the reproducible schema history. Vercel deployments are immutable and can be rolled back from the project dashboard; a code rollback does not roll back database migrations.
+The Supabase organization is currently on the Free plan. Supabase documents that Free projects have no automatic daily database backups or PITR, and may pause after a week of inactivity. The project has no configured scheduled backup. For a no-cost manual backup, install and authenticate the Supabase CLI, link the `secret-santa` project, run `supabase db dump --linked` before releases and after event seasons, and keep the output outside the repository in protected storage. A database dump can contain participant data; do not commit it. Automatic daily backups require a paid plan; Supabase currently lists Pro at $25/month. PITR is a separate paid add-on and is not required for daily backups. No plan upgrade has been made.
+
+Keep migrations in Git as the reproducible schema history. Vercel deployments are immutable and can be rolled back from the project dashboard; a code rollback does not roll back database migrations.
