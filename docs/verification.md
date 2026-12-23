@@ -11,7 +11,7 @@ npm run build
 npm audit --audit-level=low
 ```
 
-Latest local run: four draw algorithm tests pass; ESLint passes; Next.js production build passes; npm audit reports zero vulnerabilities. The matcher tests cover no self-matches, respected exclusions, impossible constraints, and a non-trivial satisfiable constraint graph.
+Latest local run: five draw algorithm tests pass; ESLint passes; Next.js production build passes; npm audit reports zero vulnerabilities. The matcher tests cover no self-matches, respected exclusions, impossible constraints, and a non-trivial satisfiable constraint graph. One test exhaustively compares all 4,096 directed exclusion graphs for four participants against a brute-force matching oracle.
 
 ## Hosted checks already performed
 
@@ -46,7 +46,7 @@ After production deploy, check:
 - A participant who loses their bearer session cannot recover it in V1; rejoin/recovery is a V2 item.
 - One organizer owns each room. Multi-organizer management is deferred.
 - Supabase Auth redirect URL configuration must include the production Vercel origin before signup/callback works there.
-- Supabase backup/PITR configuration is plan-dependent and must be verified in the Supabase dashboard.
+- The dedicated Supabase project is in a Free-plan organization. Supabase documents that Free projects do not get automatic daily backups or PITR. The no-cost manual CLI dump path and paid-plan cost are documented in [setup-and-deployment.md](setup-and-deployment.md); no backup job is currently scheduled.
 
 ## Incident response
 
