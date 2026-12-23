@@ -24,6 +24,7 @@ Latest local run: four draw algorithm tests pass; ESLint passes; Next.js product
 - Local route smoke check: `/` returned 200, `/organizer` redirected to sign-in (307), and `/api/participant/status` without a cookie returned 401.
 - The production deployment is READY at `https://secret-santa-liart-phi.vercel.app`. Public production `/`, `/organizer/sign-in`, `/join`, and `/participant` returned page responses; `/api/participant/status` without a cookie returned 401. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
 - Production Auth redirect allow-list is not verified. The Supabase connector does not expose Auth URL configuration, and no Supabase CLI access token is configured in this workspace. Complete the exact URL configuration in [setup-and-deployment.md](setup-and-deployment.md) before organizer signup is considered verified.
+- `.github/workflows/uptime.yml` checks the production landing page and confirms anonymous participant status requests return 401 every 15 minutes; it uses no credentials.
 
 ## Release smoke checklist
 

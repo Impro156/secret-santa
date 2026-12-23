@@ -1,0 +1,28 @@
+name: Uptime smoke check
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-routes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the production home page
+        run: |
+          curl --fail --silent --show-error --max-time 20 \
+            https://secret-santa-liart-phi.vercel.app/ \
+            --output /tmp/secret-santa-home.html
+          grep -q "Big surprise" /tmp/secret-santa-home.html
+
+      - name: Check anonymous participant access is rejected
+        run: |
+          status="$(curl --silent --show-error --max-time 20 --output /dev/null \
+            --write-out "%{http_code}" \
+            https://secret-santa-liart-phi.vercel.app/api/participant/status)"
+          test "$status" = "401"
