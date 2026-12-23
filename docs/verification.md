@@ -22,6 +22,8 @@ Latest local run: four draw algorithm tests pass; ESLint passes; Next.js product
 - An anonymous direct REST select against `rooms` was rejected (401).
 - An invalid participant reveal token returned an empty result. A participant status request without a cookie returned 401.
 - Local route smoke check: `/` returned 200, `/organizer` redirected to sign-in (307), and `/api/participant/status` without a cookie returned 401.
+- The production deployment is READY at `https://secret-santa-liart-phi.vercel.app`. Public production `/`, `/organizer/sign-in`, `/join`, and `/participant` returned page responses; `/api/participant/status` without a cookie returned 401. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
+- Production Auth redirect allow-list is not verified. The Supabase connector does not expose Auth URL configuration, and no Supabase CLI access token is configured in this workspace. Complete the exact URL configuration in [setup-and-deployment.md](setup-and-deployment.md) before organizer signup is considered verified.
 
 ## Release smoke checklist
 
@@ -42,7 +44,7 @@ After production deploy, check:
 - V1 does not send email/SMS invitations or reveal notifications; organizers copy links.
 - A participant who loses their bearer session cannot recover it in V1; rejoin/recovery is a V2 item.
 - One organizer owns each room. Multi-organizer management is deferred.
-- Supabase Auth redirect URL configuration must include the final Vercel origin before signup/callback works there.
+- Supabase Auth redirect URL configuration must include the production Vercel origin before signup/callback works there.
 - Supabase backup/PITR configuration is plan-dependent and must be verified in the Supabase dashboard.
 
 ## Incident response
