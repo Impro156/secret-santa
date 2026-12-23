@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | GitHub | `Impro156/secret-santa` | `development` for preview; `main` for production |
 | Supabase | `secret-santa` (`xlilkliqekrlcdgrwmaz`) | Mumbai / `ap-south-1` |
-| Vercel | `secret-santa` | Linked to the GitHub repository; function region `bom1`; Node.js 22 |
+| Vercel | `secret-santa` | Linked to the GitHub repository; production at `https://secret-santa-liart-phi.vercel.app`; function region `bom1`; Node.js 22 |
 
 These are dedicated Secret Santa resources. No portfolio or Student Voice project is used. Vercel has the Supabase URL and publishable key in Development, Preview, and Production scopes. No service-role key is needed by V1.
 
@@ -41,12 +41,12 @@ Release sequence:
 
 1. Validate tests, lint, and optimized build locally under Node 22.
 2. Push the completed V1 commit to `development`; inspect the preview build and routes.
-3. Confirm Supabase Auth redirect URLs allow the preview and production origins, and set the production Site URL to the final Vercel domain.
+3. In Supabase **Authentication → URL Configuration**, set Site URL to `https://secret-santa-liart-phi.vercel.app` and add the exact production callback `https://secret-santa-liart-phi.vercel.app/auth/callback`. Add localhost and the exact preview callback only if those environments need signup. Do not use a broad wildcard.
 4. Promote the verified V1 source to `main`, then inspect the production build and logs.
 5. Check the home page, organizer redirect, join page, and unauthenticated participant API response over HTTPS.
 6. Complete an organizer and participant end-to-end exchange using a clearly labeled temporary room, then remove or reset it.
 
-The project currently has no custom domain. Vercel provides a `vercel.app` domain after the first deployment. The final domain must be confirmed from the deployment before it is added to Supabase Auth’s redirect allow list. Do not guess a domain or authorize a wildcard redirect.
+The default `secret-santa.vercel.app` name was already owned by another Vercel project, so Vercel assigned the project domain `secret-santa-liart-phi.vercel.app`. The deployed project domain is verified and publicly reachable. Supabase Auth URL configuration could not be inspected or changed using the available project connector, which exposes database and project operations but no Auth URL settings. A safe recovery request against a nonexistent `.invalid` email returned a generic 200 and did not establish whether callback redirects are allow-listed. Set the exact Site URL and callback above in Supabase before relying on organizer signup.
 
 ## Troubleshooting
 
