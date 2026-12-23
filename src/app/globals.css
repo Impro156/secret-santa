@@ -30,6 +30,15 @@ body {
   transform-origin: 50% 60%;
 }
 
+.join-success {
+  animation: join-arrival 680ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes join-arrival {
+  from { opacity: 0; transform: translateY(18px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @keyframes unwrap-surprise {
   from { opacity: 0; transform: translateY(14px) scale(.94) rotate(-2deg); }
   to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }

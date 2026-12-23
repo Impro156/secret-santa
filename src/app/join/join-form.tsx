@@ -7,6 +7,7 @@ export function JoinForm({ invitation }: { invitation: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [joined, setJoined] = useState(false);
   const inviteInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -19,12 +20,22 @@ export function JoinForm({ invitation }: { invitation: string }) {
     event.preventDefault();
     setBusy(true); setError("");
     const values = new FormData(event.currentTarget);
-    const response = await fetch("/api/participant/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invite: String(values.get("invite")), pin: String(values.get("pin")), nickname: String(values.get("nickname")) }) });
-    const result = await response.json();
-    setBusy(false);
-    if (!response.ok) return setError(result.error ?? "Couldn’t join this room.");
-    router.replace("/participant");
+    try {
+      const response = await fetch("/api/participant/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invite: String(values.get("invite")), pin: String(values.get("pin")), nickname: String(values.get("nickname")) }) });
+      const result = await response.json();
+      if (!response.ok) {
+        setBusy(false);
+        return setError(result.error ?? "Couldn’t join this room.");
+      }
+      setJoined(true);
+      window.setTimeout(() => router.replace("/participant"), 680);
+    } catch {
+      setBusy(false);
+      setError("We couldn’t reach the exchange. Check your connection and try again.");
+    }
   }
+
+  if (joined) return <div role="status" className="join-success mt-6 rounded-2xl border border-[#cad6c7] bg-[#e8eee2] px-5 py-6 text-center"><span className="text-3xl" aria-hidden="true">🎁</span><p className="mt-2 font-extrabold">You’re in!</p><p className="mt-1 text-sm text-[#5f6c62]">Opening your exchange…</p></div>;
 
   return <form onSubmit={join} className="mt-6 space-y-4">
     <label className="block text-sm font-bold">Invite code<input ref={inviteInput} name="invite" required pattern="[a-fA-F0-9]{64}" defaultValue={invitation} className="mt-2 min-h-12 w-full rounded-xl border border-[#d9ded3] bg-white px-4 font-mono text-sm outline-none focus:border-[#b63e32]" /></label>
