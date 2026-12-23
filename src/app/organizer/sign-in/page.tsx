@@ -31,7 +31,7 @@ export default function OrganizerSignIn() {
     setBusy(true);
     setMessage("");
     const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/organizer` } });
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
     setBusy(false);
     if (error) {
       setMessage("We couldn’t create the organizer account. Check the details and try again.");
