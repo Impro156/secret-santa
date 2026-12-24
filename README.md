@@ -8,7 +8,7 @@ A private Secret Santa exchange for college friends, built with Next.js 16, Reac
 - Organizer email/password auth, room creation, private invitations, participant joining, nickname and wishlist editing, organizer-managed exclusions, constrained draw preview/reroll, atomic draw lock, private reveal, participant removal, invitation revocation, room completion, and reset are implemented.
 - The hosted database has the V1 schema plus V2 migrations for email-domain restrictions, organizer memberships, group constraints, announcements, private hints, gift progress, reveal scheduling, party attendance, CSV workflows, and participant recovery. Every application table has RLS; scoped database functions enforce writes and participant privacy.
 - Unit tests, lint, build, dependency audit, database advisors, and anonymous route/data boundary checks have been run. See [docs/verification.md](docs/verification.md).
-- V1 is deployed at [secret-santa-liart-phi.vercel.app](https://secret-santa-liart-phi.vercel.app). V2 source is under implementation and has not yet been deployed.
+- V1 and the planned V2 feature set are deployed at [secret-santa-liart-phi.vercel.app](https://secret-santa-liart-phi.vercel.app). Authenticated end-to-end verification remains pending.
 - Supabase Auth’s production redirect allow-list still needs to be confirmed before account verification and account-dependent flows can be called live-verified; see [setup and deployment](docs/setup-and-deployment.md).
 
 ## Local setup

@@ -11,18 +11,18 @@ npm run build
 npm audit --audit-level=low
 ```
 
-Latest verified draw suite: seven tests pass, including same-group avoidance and impossible group configurations. ESLint and the production build are rerun after the V2 integration edits; this section is updated with the latest result before release.
+Latest local run: seven tests pass, ESLint passes, the production build passes, and `npm audit --audit-level=low` reports zero vulnerabilities. Draw coverage includes same-group avoidance and impossible group configurations.
 
 ## Hosted checks already performed
 
-- V2 foundation and secure operations migrations, plus exclusion-policy and self-recovery migrations, have been applied to the dedicated Supabase project. A rollback-only SQL execution passed before applying the main operations migration.
+- All 18 local migrations match the dedicated Supabase project’s history. V2 migrations cover the feature schema, secure operations, exclusion policies, self-recovery, policy/index hardening, named invite checks, and authenticated invite requirement lookup. Rollback-only SQL checks passed before migrations were applied.
 - Confirmed Supabase reports healthy project status.
-- Supabase security advisor reports only expected `SECURITY DEFINER` function exposure warnings for the scoped participant and organizer RPCs described in [architecture.md](architecture.md).
-- Performance advisor reports eight unused indexes on a new database; no index was removed based on empty usage statistics.
+- Supabase security advisor reports only expected `SECURITY DEFINER` function exposure warnings for the scoped participant and organizer RPCs described in [architecture.md](architecture.md); explicit deny policies cover private feature tables.
+- Performance advisor reports unused indexes on this low-traffic project; foreign-key indexes recommended by the advisor were added. No existing index was removed based on empty usage statistics.
 - An anonymous direct REST select against `rooms` was rejected (401).
 - An invalid participant reveal token returned an empty result. A participant status request without a cookie returned 401.
 - Local route smoke check: `/` returned 200, `/organizer` redirected to sign-in (307), and `/api/participant/status` without a cookie returned 401.
-- The production deployment is READY at `https://secret-santa-liart-phi.vercel.app`. Public production `/`, `/organizer/sign-in`, `/join`, and `/participant` returned page responses; `/api/participant/status` without a cookie returned 401. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
+- The V2 production deployment is READY at `https://secret-santa-liart-phi.vercel.app` on commit `7ec2567`. `/`, `/join`, `/organizer/sign-in`, `/organizer/accept-invite`, and `/participant/recover` returned 200; participant status and feature APIs without a cookie returned 401; an invalid invite lookup returned 404. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
 - Production Auth redirect allow-list is not verified. The Supabase connector does not expose Auth URL configuration, and no Supabase CLI access token is configured in this workspace. Complete the exact URL configuration in [setup-and-deployment.md](setup-and-deployment.md) before organizer signup is considered verified.
 - `.github/workflows/uptime.yml` checks the production landing page and confirms anonymous participant status requests return 401 every 15 minutes; it uses no credentials.
 - Reviewed the production build locally in Chrome at 320px, 390px, 768px, and 1440px. Home-page and 390px join/sign-in layouts fit; the 320px home header was corrected. Chrome keyboard traversal reached the sign-in fields and actions, and the 320px home/sign-in document widths matched the viewport. Screen-reader testing is still pending.

@@ -1,6 +1,6 @@
 # V2 implementation and verification status
 
-V2 database migrations and application flows are implemented locally and applied to the hosted schema. Preview deployment and authenticated end-to-end verification remain.
+V2 database migrations and application flows are deployed to preview and production. Authenticated end-to-end verification remains because the production Supabase Auth callback allow-list is not yet verified.
 
 | Feature | Planned behavior | Security and data rules | Verification |
 | --- | --- | --- | --- |

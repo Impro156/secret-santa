@@ -31,7 +31,7 @@ Migration files in `supabase/migrations/` are ordered by timestamp and match the
 4. Confirm local migration history and remote migration history agree.
 5. Run application tests/build, then deploy the matching code.
 
-Current V1 migrations have been applied directly to the dedicated project through Supabase MCP. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
+V1 and V2 migrations have been applied to the dedicated project through Supabase MCP, and all 18 migration names/versions match the repository. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
 
 ## Vercel release
 
@@ -40,9 +40,9 @@ Vercel is connected to `Impro156/secret-santa`; pushes to `development` create a
 Release sequence:
 
 1. Validate tests, lint, and optimized build locally under Node 22.
-2. Push the completed V1 commit to `development`; inspect the preview build and routes.
+2. Push completed changes to `development`; inspect the preview build and routes.
 3. In Supabase **Authentication → URL Configuration**, set Site URL to `https://secret-santa-liart-phi.vercel.app` and add the exact production callback `https://secret-santa-liart-phi.vercel.app/auth/callback`. Add localhost and the exact preview callback only if those environments need signup. Do not use a broad wildcard.
-4. Promote the verified V1 source to `main`, then inspect the production build and logs.
+4. Promote the verified source to `main`, then inspect the production build and logs.
 5. Check the home page, organizer redirect, join page, and unauthenticated participant API response over HTTPS.
 6. Complete an organizer and participant end-to-end exchange using a clearly labeled temporary room, then remove or reset it.
 
