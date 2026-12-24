@@ -1,0 +1,74 @@
+name: Encrypted Supabase backup
+
+on:
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check_configuration:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    env:
+      ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_PASSPHRASE: ${{ secrets.SECRET_SANTA_BACKUP_PASSPHRASE }}
+    steps:
+      - id: check
+        shell: bash
+        run: |
+          if [[ -z "$ACCESS_TOKEN" || -z "$DB_PASSWORD" || -z "$BACKUP_PASSPHRASE" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Backup skipped. Add SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, and SECRET_SANTA_BACKUP_PASSPHRASE as repository Actions secrets."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  backup:
+    needs: check_configuration
+    if: needs.check_configuration.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SECRET_SANTA_BACKUP_PASSPHRASE: ${{ secrets.SECRET_SANTA_BACKUP_PASSPHRASE }}
+    steps:
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+
+      - name: Link the dedicated project
+        run: supabase link --project-ref xlilkliqekrlcdgrwmaz --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Dump schema and data
+        shell: bash
+        run: |
+          supabase db dump --remote --schema public,auth,extensions --file "$RUNNER_TEMP/schema.sql"
+          supabase db dump --remote --schema public,auth,extensions --data-only --file "$RUNNER_TEMP/data.sql"
+          tar -czf "$RUNNER_TEMP/secret-santa-backup.tar.gz" -C "$RUNNER_TEMP" schema.sql data.sql
+
+      - name: Encrypt backup
+        shell: bash
+        run: |
+          umask 077
+          printf '%s' "$SECRET_SANTA_BACKUP_PASSPHRASE" > "$RUNNER_TEMP/backup-passphrase"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/backup-passphrase" \
+            --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/secret-santa-backup.tar.gz.gpg" \
+            "$RUNNER_TEMP/secret-santa-backup.tar.gz"
+          cd "$RUNNER_TEMP"
+          sha256sum secret-santa-backup.tar.gz.gpg > secret-santa-backup.sha256
+          rm -f "$RUNNER_TEMP/backup-passphrase" "$RUNNER_TEMP/secret-santa-backup.tar.gz" "$RUNNER_TEMP/schema.sql" "$RUNNER_TEMP/data.sql"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: secret-santa-db-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/secret-santa-backup.tar.gz.gpg
+            ${{ runner.temp }}/secret-santa-backup.sha256
+          if-no-files-found: error
+          retention-days: 90

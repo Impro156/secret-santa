@@ -25,6 +25,8 @@ Latest local run: five draw algorithm tests pass; ESLint passes; Next.js product
 - The production deployment is READY at `https://secret-santa-liart-phi.vercel.app`. Public production `/`, `/organizer/sign-in`, `/join`, and `/participant` returned page responses; `/api/participant/status` without a cookie returned 401. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
 - Production Auth redirect allow-list is not verified. The Supabase connector does not expose Auth URL configuration, and no Supabase CLI access token is configured in this workspace. Complete the exact URL configuration in [setup-and-deployment.md](setup-and-deployment.md) before organizer signup is considered verified.
 - `.github/workflows/uptime.yml` checks the production landing page and confirms anonymous participant status requests return 401 every 15 minutes; it uses no credentials.
+- Reviewed the production build locally in Chrome at 320px, 390px, 768px, and 1440px. Home-page and 390px join/sign-in layouts fit; the 320px home header was corrected. Chrome keyboard traversal reached the sign-in fields and actions, and the 320px home/sign-in document widths matched the viewport. Screen-reader testing is still pending.
+- `.github/workflows/supabase-backup.yml` runs weekly after its access-token, database-password, and encryption-passphrase secrets are configured. It encrypts dumps of `public`, `auth`, and `extensions` before artifact upload. No backup artifact has been produced yet.
 
 ## Release smoke checklist
 

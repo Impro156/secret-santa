@@ -58,6 +58,16 @@ The default `secret-santa.vercel.app` name was already owned by another Vercel p
 
 ## Recovery and backups
 
-The Supabase organization is currently on the Free plan. Supabase documents that Free projects have no automatic daily database backups or PITR, and may pause after a week of inactivity. The project has no configured scheduled backup. For a no-cost manual backup, install and authenticate the Supabase CLI, link the `secret-santa` project, run `supabase db dump --linked` before releases and after event seasons, and keep the output outside the repository in protected storage. A database dump can contain participant data; do not commit it. Automatic daily backups require a paid plan; Supabase currently lists Pro at $25/month. PITR is a separate paid add-on and is not required for daily backups. No plan upgrade has been made.
+The Supabase organization is currently on the Free plan. Supabase documents that Free projects have no automatic daily database backups or PITR. To enable the weekly encrypted backup, open GitHub repository **Settings → Secrets and variables → Actions** and add:
+
+| Secret | Value |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | A project-scoped Supabase access token with project read and database pooling configuration read permissions |
+| `SUPABASE_DB_PASSWORD` | The database password for the dedicated `secret-santa` project |
+| `SECRET_SANTA_BACKUP_PASSPHRASE` | A strong random passphrase, stored separately in a password manager |
+
+Then run **Actions → Encrypted Supabase backup → Run workflow** once and confirm it uploads an encrypted artifact. The scheduled workflow runs weekly and keeps each artifact for 90 days. Until all three secrets are present, the workflow skips and reports that setup is incomplete. The workflow dumps the `public`, `auth`, and `extensions` schemas, encrypts the archive, uploads only the encrypted file and its checksum, then removes plaintext from the runner. Supabase recommends free-tier projects regularly export data with the CLI and maintain off-site backups. Automatic daily backups require a paid plan; Supabase currently lists Pro at $25/month. PITR is a separate paid add-on and is not required for daily backups. No plan upgrade has been made.
+
+To restore a downloaded artifact, verify its checksum, decrypt it with the passphrase, extract the archive, and restore it to a separate Supabase project before considering a production restore. Do not restore over production until the data and application compatibility have been reviewed.
 
 Keep migrations in Git as the reproducible schema history. Vercel deployments are immutable and can be rolled back from the project dashboard; a code rollback does not roll back database migrations.
