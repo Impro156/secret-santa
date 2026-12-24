@@ -4,13 +4,13 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f8f5ec] text-[#17251f]">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Secret Santa home">
-          <span className="grid size-10 place-items-center rounded-2xl bg-[#b63e32] text-xl text-white shadow-sm">✳</span>
-          <span className="font-[family-name:var(--font-geist-sans)] text-lg font-extrabold tracking-tight">secret santa</span>
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Secret Santa home">
+          <span className="grid size-9 place-items-center rounded-2xl bg-[#b63e32] text-xl text-white shadow-sm sm:size-10">✳</span>
+          <span className="whitespace-nowrap font-[family-name:var(--font-geist-sans)] text-base font-extrabold tracking-tight sm:text-lg">secret santa</span>
         </Link>
         <div className="flex items-center gap-3 sm:gap-6">
           <a className="hidden text-sm font-semibold text-[#58645c] transition hover:text-[#17251f] sm:block" href="#how-it-works">How it works</a>
-          <Link href="/organizer/sign-in" className="rounded-full border border-[#d9ded3] bg-white/70 px-4 py-2.5 text-sm font-bold transition hover:border-[#17251f]">Organizer sign in</Link>
+          <Link href="/organizer/sign-in" className="shrink-0 whitespace-nowrap rounded-full border border-[#d9ded3] bg-white/70 px-3 py-2 text-xs font-bold transition hover:border-[#17251f] sm:px-4 sm:py-2.5 sm:text-sm">Organizer sign in</Link>
         </div>
       </nav>
 
