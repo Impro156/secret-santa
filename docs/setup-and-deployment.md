@@ -31,7 +31,7 @@ Migration files in `supabase/migrations/` are ordered by timestamp and match the
 4. Confirm local migration history and remote migration history agree.
 5. Run application tests/build, then deploy the matching code.
 
-V1 and V2 migrations have been applied to the dedicated project through Supabase MCP, and all 19 migration names/versions match the repository. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
+V1 and V2 migrations have been applied to the dedicated project through Supabase MCP, and all 20 migration names/versions match the repository. GitHub CI runs lint, unit tests, and a production build on pull requests and pushes to `main`; the build uses harmless placeholder Supabase values and no production credentials. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
 
 ## Vercel release
 
@@ -39,7 +39,7 @@ Vercel is connected to `Impro156/secret-santa`; pushes to `development` create a
 
 Release sequence:
 
-1. Validate tests, lint, and optimized build locally under Node 22.
+1. Wait for GitHub CI to pass lint, draw tests, and the optimized build under Node 22.
 2. Push completed changes to `development`; inspect the preview build and routes.
 3. In Supabase **Authentication → URL Configuration**, set Site URL to `https://secret-santa-liart-phi.vercel.app` and add the exact production callback `https://secret-santa-liart-phi.vercel.app/auth/callback`. Add localhost and the exact preview callback only if those environments need signup. Do not use a broad wildcard.
 4. Promote the verified source to `main`, then inspect the production build and logs.
@@ -52,8 +52,8 @@ The default `secret-santa.vercel.app` name was already owned by another Vercel p
 
 - **Auth callback says redirect URL is not allowed:** add the exact deployed origin and `/auth/callback` pattern in Supabase Auth URL configuration; keep localhost for development.
 - **Participant link does not open a session:** preserve the URL fragment containing the invite token when copying the link. The token is intentionally read in the browser and exchanged for a secure, HTTP-only cookie.
-- **No valid draw exists:** review active participant count and organizer exclusions. The server-side matcher reports an impossible constraint set rather than saving a partial assignment.
-- **Scheduled reveal:** set and save the future reveal time under **More room features → Reveal and party** while the room is open, then generate and lock the draw. The save control is disabled for completed/reset rooms. Without a saved schedule, a locked draw can be revealed immediately.
+- **Draft does not appear or Lock draw stays disabled:** refresh the room page, click Generate draft, and read the error/status message below the draw section. The lock action enables only after the database accepts a valid draft. If it still fails, check the latest CI deployment and Supabase `organizer_save_draw` logs; the deployed migration counts mapping keys using `jsonb_object_keys`.
+- **Scheduled reveal:** set and save the desired future reveal time under **More room features → Reveal and party** while the room is open, then generate and lock the draw. The save control is disabled for completed/reset rooms. Without a saved schedule, a locked draw can be revealed immediately.
 - **Vercel preview is protected:** use the Vercel project’s preview access mechanism for checks. Public production access must be verified separately from preview access.
 - **Migration discrepancy:** stop release work, compare the migration history and schema, and add a forward migration to reconcile; do not edit or replay a migration already applied remotely.
 
