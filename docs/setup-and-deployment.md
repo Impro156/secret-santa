@@ -31,7 +31,7 @@ Migration files in `supabase/migrations/` are ordered by timestamp and match the
 4. Confirm local migration history and remote migration history agree.
 5. Run application tests/build, then deploy the matching code.
 
-V1 and V2 migrations have been applied to the dedicated project through Supabase MCP, and all 18 migration names/versions match the repository. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
+V1 and V2 migrations have been applied to the dedicated project through Supabase MCP, and all 19 migration names/versions match the repository. There is no second Supabase project configured for staging; preview deployments therefore use the same hosted project. Keep test data clearly labeled and remove it after verification.
 
 ## Vercel release
 
@@ -53,6 +53,7 @@ The default `secret-santa.vercel.app` name was already owned by another Vercel p
 - **Auth callback says redirect URL is not allowed:** add the exact deployed origin and `/auth/callback` pattern in Supabase Auth URL configuration; keep localhost for development.
 - **Participant link does not open a session:** preserve the URL fragment containing the invite token when copying the link. The token is intentionally read in the browser and exchanged for a secure, HTTP-only cookie.
 - **No valid draw exists:** review active participant count and organizer exclusions. The server-side matcher reports an impossible constraint set rather than saving a partial assignment.
+- **Scheduled reveal:** set and save the future reveal time under **More room features → Reveal and party** while the room is open, then generate and lock the draw. The save control is disabled for completed/reset rooms. Without a saved schedule, a locked draw can be revealed immediately.
 - **Vercel preview is protected:** use the Vercel project’s preview access mechanism for checks. Public production access must be verified separately from preview access.
 - **Migration discrepancy:** stop release work, compare the migration history and schema, and add a forward migration to reconcile; do not edit or replay a migration already applied remotely.
 
