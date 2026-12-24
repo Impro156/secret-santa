@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: "That invite or PIN didn’t work, the nickname is taken, or a verified college email is required." }, { status: 400 });
   const participant = rows?.[0];
   if (!participant?.participant_token) return NextResponse.json({ error: "We couldn’t finish joining this room." }, { status: 400 });
-  const result = NextResponse.json({ roomName: participant.room_name });
+  const result = NextResponse.json({ roomName: participant.room_name }, { headers: { "Cache-Control": "private, no-store" } });
   result.cookies.set("ss_participant", participant.participant_token, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 90,
   });

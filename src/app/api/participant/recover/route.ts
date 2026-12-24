@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   let body: { token?: unknown };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid recovery link." }, { status: 400 }); }
   if (typeof body.token !== "string" || !/^[a-f0-9]{64}$/i.test(body.token)) return NextResponse.json({ error: "Invalid recovery link." }, { status: 400 });
-  const response = NextResponse.json({ recovered: true });
+  const response = NextResponse.json({ recovered: true }, { headers: { "Cache-Control": "private, no-store" } });
   response.cookies.set("ss_participant", body.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 90 });
   return response;
 }
