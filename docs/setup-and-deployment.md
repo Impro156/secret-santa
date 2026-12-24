@@ -58,7 +58,7 @@ The default `secret-santa.vercel.app` name was already owned by another Vercel p
 
 ## Recovery and backups
 
-The Supabase organization is currently on the Free plan. Supabase documents that Free projects have no automatic daily database backups or PITR. To enable the weekly encrypted backup, open GitHub repository **Settings → Secrets and variables → Actions** and add:
+The Supabase organization is currently on the Free plan. Supabase documents that Free projects have no automatic daily database backups or PITR. The weekly encrypted backup secrets are configured in GitHub repository **Settings → Secrets and variables → Actions**. The secret names and purposes are:
 
 | Secret | Value |
 | --- | --- |
@@ -66,7 +66,7 @@ The Supabase organization is currently on the Free plan. Supabase documents that
 | `SUPABASE_DB_PASSWORD` | The database password for the dedicated `secret-santa` project |
 | `SECRET_SANTA_BACKUP_PASSPHRASE` | A strong random passphrase, stored separately in a password manager |
 
-Then run **Actions → Encrypted Supabase backup → Run workflow** once and confirm it uploads an encrypted artifact. The scheduled workflow runs weekly and keeps each artifact for 90 days. Until all three secrets are present, the workflow skips and reports that setup is incomplete. The workflow dumps the `public`, `auth`, and `extensions` schemas, encrypts the archive, uploads only the encrypted file and its checksum, then removes plaintext from the runner. Supabase recommends free-tier projects regularly export data with the CLI and maintain off-site backups. Automatic daily backups require a paid plan; Supabase currently lists Pro at $25/month. PITR is a separate paid add-on and is not required for daily backups. No plan upgrade has been made.
+The first manual backup run completed successfully on 2026-12-24. GitHub Actions linked the dedicated Supabase project, dumped `public`, `auth`, and `extensions`, encrypted the archive with AES-256, and uploaded [artifact `secret-santa-db-51558310754`](https://github.com/Impro156/secret-santa/actions/runs/51558310754/artifacts/17756367492) with a SHA-256 checksum. The artifact is 22,834 bytes and expires on 2027-03-24. The scheduled workflow runs weekly and retains artifacts for 90 days. It skips when any of the three secrets is missing. The workflow dumps the `public`, `auth`, and `extensions` schemas, encrypts the archive, uploads only the encrypted file and its checksum, then removes plaintext from the runner. Supabase recommends free-tier projects regularly export data with the CLI and maintain off-site backups. Automatic daily backups require a paid plan; Supabase currently lists Pro at $25/month. PITR is a separate paid add-on and is not required for daily backups. No plan upgrade has been made.
 
 To restore a downloaded artifact, verify its checksum, decrypt it with the passphrase, extract the archive, and restore it to a separate Supabase project before considering a production restore. Do not restore over production until the data and application compatibility have been reviewed.
 
