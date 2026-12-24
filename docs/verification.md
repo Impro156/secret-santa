@@ -44,7 +44,7 @@ After production deploy, check:
 
 ## Known limitations
 
-- Automated matching tests and anonymous security boundaries are covered, but an authenticated production E2E exchange still needs the post-deploy smoke flow above. Use a clearly marked temporary room and remove it afterward.
+- Automated matching tests, anonymous boundaries, and database draw/reveal paths are covered, but an authenticated production browser exchange still needs the post-deploy smoke flow above. The current organizer room remains open with 12 participants and no saved draw. The reveal schedule is clear after database regression testing; the organizer should re-save their intended time before locking.
 - Email/SMS invitation delivery is not configured; organizers copy links.
 - Auth-dependent V2 paths require the production callback URL allow-list and an authenticated E2E run.
 - Supabase Auth redirect URL configuration must include the production Vercel origin before signup/callback works there.
