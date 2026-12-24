@@ -22,11 +22,11 @@ Latest local run: seven tests pass, ESLint passes, the production build passes, 
 - An anonymous direct REST select against `rooms` was rejected (401).
 - An invalid participant reveal token returned an empty result. A participant status request without a cookie returned 401.
 - Local route smoke check: `/` returned 200, `/organizer` redirected to sign-in (307), and `/api/participant/status` without a cookie returned 401.
-- The V2 production deployment is READY at `https://secret-santa-liart-phi.vercel.app` on commit `7ec2567`. `/`, `/join`, `/organizer/sign-in`, `/organizer/accept-invite`, and `/participant/recover` returned 200; participant status and feature APIs without a cookie returned 401; an invalid invite lookup returned 404. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
+- The production and preview deployments are READY on commit `61e5a88` at `https://secret-santa-liart-phi.vercel.app`. `/`, `/join`, `/organizer/sign-in`, `/organizer/accept-invite`, and `/participant/recover` returned 200; participant status and feature APIs without a cookie returned 401; an invalid invite lookup returned 404. The unauthenticated organizer redirect is encoded by Next.js as `NEXT_REDIRECT` in its PPR stream (the edge response itself is 200).
 - Production Auth redirect allow-list is not verified. The Supabase connector does not expose Auth URL configuration, and no Supabase CLI access token is configured in this workspace. Complete the exact URL configuration in [setup-and-deployment.md](setup-and-deployment.md) before organizer signup is considered verified.
 - `.github/workflows/uptime.yml` checks the production landing page and confirms anonymous participant status requests return 401 every 15 minutes; it uses no credentials.
 - Reviewed the production build locally in Chrome at 320px, 390px, 768px, and 1440px. Home-page and 390px join/sign-in layouts fit; the 320px home header was corrected. Chrome keyboard traversal reached the sign-in fields and actions, and the 320px home/sign-in document widths matched the viewport. Screen-reader testing is still pending.
-- `.github/workflows/supabase-backup.yml` runs weekly after its access-token, database-password, and encryption-passphrase secrets are configured. It encrypts dumps of `public`, `auth`, and `extensions` before artifact upload. No backup artifact has been produced yet.
+- The encrypted backup workflow completed successfully on 2026-12-24 (run [#1](https://github.com/Impro156/secret-santa/actions/runs/51558310754)). The configuration check and project link passed; database dump and AES-256 encryption succeeded. The uploaded, unexpired artifact [secret-santa-db-51558310754](https://github.com/Impro156/secret-santa/actions/runs/51558310754/artifacts/17756367492) is 22,834 bytes and contains the encrypted `.gpg` archive plus `.sha256` checksum. It expires 2027-03-24. The workflow is scheduled weekly.
 
 ## Release smoke checklist
 
@@ -47,7 +47,7 @@ After production deploy, check:
 - Email/SMS invitation delivery is not configured; organizers copy links.
 - Auth-dependent V2 paths require the production callback URL allow-list and an authenticated E2E run.
 - Supabase Auth redirect URL configuration must include the production Vercel origin before signup/callback works there.
-- The dedicated Supabase project is in a Free-plan organization. Supabase documents that Free projects do not get automatic daily backups or PITR. The no-cost manual CLI dump path and paid-plan cost are documented in [setup-and-deployment.md](setup-and-deployment.md); no backup job is currently scheduled.
+- The dedicated Supabase project is in a Free-plan organization, so Supabase automatic daily backups and PITR are unavailable. The encrypted GitHub Actions backup now runs weekly and retains artifacts for 90 days; restore steps and paid-plan options are documented in [setup-and-deployment.md](setup-and-deployment.md).
 
 ## Incident response
 
