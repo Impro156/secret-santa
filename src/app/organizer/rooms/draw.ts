@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 
-export function makeSecretSantaDraw(participantIds: string[], exclusions: Set<string>) {
+export function makeSecretSantaDraw(participantIds: string[], exclusions: Set<string>, groups?: Map<string, string | null>, avoidSameGroup = false) {
   if (participantIds.length < 2) return null;
 
   function shuffle<T>(items: T[]) {
@@ -15,7 +15,8 @@ export function makeSecretSantaDraw(participantIds: string[], exclusions: Set<st
   const validRecipients = new Map<string, string[]>();
   for (const giver of givers) {
     validRecipients.set(giver, shuffle(participantIds.filter((recipient) =>
-      recipient !== giver && !exclusions.has(`${giver}:${recipient}`),
+      recipient !== giver && !exclusions.has(`${giver}:${recipient}`) &&
+      !(avoidSameGroup && groups?.get(giver) && groups.get(giver) === groups.get(recipient)),
     )));
   }
 

@@ -11,11 +11,11 @@ npm run build
 npm audit --audit-level=low
 ```
 
-Latest local run: five draw algorithm tests pass; ESLint passes; Next.js production build passes; npm audit reports zero vulnerabilities. The matcher tests cover no self-matches, respected exclusions, impossible constraints, and a non-trivial satisfiable constraint graph. One test exhaustively compares all 4,096 directed exclusion graphs for four participants against a brute-force matching oracle.
+Latest verified draw suite: seven tests pass, including same-group avoidance and impossible group configurations. ESLint and the production build are rerun after the V2 integration edits; this section is updated with the latest result before release.
 
 ## Hosted checks already performed
 
-- Confirmed all 11 local migration versions and names match the dedicated Supabase project’s migration history.
+- V2 foundation and secure operations migrations, plus exclusion-policy and self-recovery migrations, have been applied to the dedicated Supabase project. A rollback-only SQL execution passed before applying the main operations migration.
 - Confirmed Supabase reports healthy project status.
 - Supabase security advisor reports only expected `SECURITY DEFINER` function exposure warnings for the scoped participant and organizer RPCs described in [architecture.md](architecture.md).
 - Performance advisor reports eight unused indexes on a new database; no index was removed based on empty usage statistics.
@@ -44,9 +44,8 @@ After production deploy, check:
 ## Known limitations
 
 - Automated matching tests and anonymous security boundaries are covered, but an authenticated production E2E exchange still needs the post-deploy smoke flow above. Use a clearly marked temporary room and remove it afterward.
-- V1 does not send email/SMS invitations or reveal notifications; organizers copy links.
-- A participant who loses their bearer session cannot recover it in V1; rejoin/recovery is a V2 item.
-- One organizer owns each room. Multi-organizer management is deferred.
+- Email/SMS invitation delivery is not configured; organizers copy links.
+- Auth-dependent V2 paths require the production callback URL allow-list and an authenticated E2E run.
 - Supabase Auth redirect URL configuration must include the production Vercel origin before signup/callback works there.
 - The dedicated Supabase project is in a Free-plan organization. Supabase documents that Free projects do not get automatic daily backups or PITR. The no-cost manual CLI dump path and paid-plan cost are documented in [setup-and-deployment.md](setup-and-deployment.md); no backup job is currently scheduled.
 

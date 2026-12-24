@@ -27,6 +27,19 @@ describe("Secret Santa matching", () => {
     expect(makeSecretSantaDraw(["ada"], new Set())).toBeNull();
   });
 
+  it("avoids same-group assignments when the room enables the rule", () => {
+    const ids = ["a", "b", "c", "d"];
+    const groups = new Map([["a", "north"], ["b", "north"], ["c", "south"], ["d", "south"]]);
+    const draw = makeSecretSantaDraw(ids, new Set(), groups, true);
+    expect(draw).not.toBeNull();
+    for (const [giver, recipient] of Object.entries(draw ?? {})) expect(groups.get(giver)).not.toBe(groups.get(recipient));
+  });
+
+  it("detects an impossible same-group assignment graph", () => {
+    const groups = new Map([["a", "north"], ["b", "north"], ["c", "north"]]);
+    expect(makeSecretSantaDraw(["a", "b", "c"], new Set(), groups, true)).toBeNull();
+  });
+
   it("finds valid matches with difficult but satisfiable rules", () => {
     const ids = ["a", "b", "c", "d", "e"];
     const exclusions = new Set(["a:b", "a:c", "b:a", "c:a", "c:b", "d:e", "e:d"]);

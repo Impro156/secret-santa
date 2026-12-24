@@ -18,12 +18,15 @@ The schema in `supabase/migrations/` contains:
 - `draws`: private full mapping and lock metadata, readable only by the organizer.
 - `audit_events`: room lifecycle and exclusion events.
 - `invitation_attempts`: per-invitation PIN attempt throttling.
+- `room_organizers` and `organizer_invitations`: owner/co-organizer membership and verified email-bound invitations.
+- `room_announcements`, `participant_hints`, `participant_gift_status`, and `room_party_presence`: room updates and token-scoped participant features.
+- Room settings and participant fields for verified email domains, themes, reveal times, groups, and account-bound recovery.
 
 Foreign keys, uniqueness, checks, indexes, and transaction-level validation enforce data integrity. Draw writes take a room row lock and reject mappings that are incomplete, duplicated, self-assigned, contain inactive participants, violate exclusions, or target an already locked room.
 
 ## Authentication and credential handling
 
-Organizers authenticate with Supabase Auth email/password. The callback exchanges the one-time PKCE code on the server. Auth cookies are refreshed by the Next.js proxy. Organizer authorization is checked from the signed-in user ID in every database function; page hiding is not the security boundary.
+Organizers authenticate with Supabase Auth email/password. Verified participants may use Supabase email OTP when a room restricts joiners by domain. The callback exchanges the one-time PKCE code on the server. Auth cookies are refreshed by the Next.js proxy. Organizer authorization is checked from room membership and the signed-in user ID in every database function; page hiding is not the security boundary.
 
 Invitation tokens and participant access tokens are generated from 32 cryptographically random bytes. The database stores SHA-256 digests, not raw tokens. The invitation token is carried in a URL fragment so it is not sent to the server in the initial HTTP request or normal Referer header. On join, the token and room PIN are submitted over same-origin HTTPS; success returns an opaque participant credential which is set in a Secure, HttpOnly, SameSite=Lax cookie. The cookie is limited to the participant route and expires with the database credential (90 days). PIN attempts are serialized per invitation and temporarily blocked after repeated failures.
 
@@ -31,15 +34,15 @@ The PIN is hashed with PostgreSQL `pgcrypto` bcrypt. Request bodies are validate
 
 ## RLS and database functions
 
-RLS is enabled on every public application table. Authenticated organizers can select only their rooms and related records. Direct browser writes to core tables are denied; writes go through functions that verify the organizer and room ownership. Participant credentials do not grant SQL table access. Participant operations are limited to join, own status/wishlist/profile, and own reveal.
+RLS is enabled on every public application table. Authenticated organizers can select only their rooms and related records. Direct browser writes to core tables are denied except same-room exclusion edits; privileged writes go through functions that verify organizer membership and room lifecycle. Participant credentials do not grant SQL table access. Participant operations are limited to join, own status/wishlist/profile/reveal, pair-scoped anonymous hints, gift progress, and party check-in counts.
 
-Supabase’s security advisor reports expected `SECURITY DEFINER` warnings for the five participant RPCs granted to `anon` and seven organizer RPCs granted to `authenticated`. Those functions are the deliberate, narrow interface: they have fixed `search_path`, validate caller identity or credential hash, enforce room/participant state, and return restricted results. Do not remove grants without replacing the matching API flow. Review function bodies and grants whenever changing these RPCs.
+Supabase’s security advisor reports `SECURITY DEFINER` warnings for participant RPCs granted to `anon` and organizer RPCs granted to `authenticated`. Those functions are the deliberate, narrow interface: they have fixed `search_path`, validate caller identity or credential hash, enforce room/participant state, and return restricted results. Review the current advisor output and function grants whenever changing these RPCs.
 
 The performance advisor currently reports eight unused indexes. This is a fresh database with little traffic, so usage counters are not evidence that the indexes are unnecessary. Revisit them after representative usage and inspect query plans before removing any.
 
 ## Constrained draw algorithm
 
-The server uses randomized Kuhn augmenting-path bipartite matching. Each active participant is a giver and each active participant is a candidate recipient. Self-edges and organizer exclusions are removed. Candidate ordering and giver ordering are cryptographically shuffled. Augmenting paths reassign earlier tentative matches when necessary, yielding a complete one-to-one mapping if one exists. If the graph has no perfect matching, the preview fails without changing the stored draw. Database validation independently checks the final mapping at save time.
+The server uses randomized Kuhn augmenting-path bipartite matching. Each active participant is a giver and each active participant is a candidate recipient. Self-edges, organizer exclusions, and (when enabled) same-group edges are removed. Candidate ordering and giver ordering are cryptographically shuffled. Augmenting paths reassign earlier tentative matches when necessary, yielding a complete one-to-one mapping if one exists. If the graph has no perfect matching, the preview fails without changing the stored draw. Database validation independently checks the final mapping at save time.
 
 Before lock, organizers can generate and reroll previews. Lock is confirmed in the UI and is persisted transactionally; it prevents later changes. Participants can then request only their own assignment through the reveal function. Organizers can see the complete mapping because organizer-only visibility is part of V1’s event management model.
 

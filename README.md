@@ -2,14 +2,14 @@
 
 A private Secret Santa exchange for college friends, built with Next.js 16, React 19, TypeScript, Tailwind CSS, Supabase Auth, and PostgreSQL.
 
-## V1 progress
+## Release status
 
 - Dedicated GitHub, Supabase, and Vercel resources are provisioned and linked. The Supabase project is in Mumbai (`ap-south-1`); Vercel Functions run in `bom1`.
 - Organizer email/password auth, room creation, private invitations, participant joining, nickname and wishlist editing, organizer-managed exclusions, constrained draw preview/reroll, atomic draw lock, private reveal, participant removal, invitation revocation, room completion, and reset are implemented.
-- The hosted database has 11 tracked migrations. Every application table has RLS. Table writes go through scoped database functions; participant functions accept high-entropy bearer credentials and expose only the caller’s own data.
+- The hosted database has the V1 schema plus V2 migrations for email-domain restrictions, organizer memberships, group constraints, announcements, private hints, gift progress, reveal scheduling, party attendance, CSV workflows, and participant recovery. Every application table has RLS; scoped database functions enforce writes and participant privacy.
 - Unit tests, lint, build, dependency audit, database advisors, and anonymous route/data boundary checks have been run. See [docs/verification.md](docs/verification.md).
-- Production is deployed at [secret-santa-liart-phi.vercel.app](https://secret-santa-liart-phi.vercel.app) from the repository’s `main` branch.
-- Public page/API smoke checks pass. Supabase Auth’s production redirect allow-list still needs to be confirmed before organizer signup/callback can be called verified; see [setup and deployment](docs/setup-and-deployment.md).
+- V1 is deployed at [secret-santa-liart-phi.vercel.app](https://secret-santa-liart-phi.vercel.app). V2 source is under implementation and has not yet been deployed.
+- Supabase Auth’s production redirect allow-list still needs to be confirmed before account verification and account-dependent flows can be called live-verified; see [setup and deployment](docs/setup-and-deployment.md).
 
 ## Local setup
 
@@ -50,7 +50,7 @@ Vercel has these values configured for development, preview, and production. Ser
 
 ## Branches
 
-- `development` is the V1 implementation and preview branch.
+- `development` is the implementation and preview branch.
 - `main` is the configured Vercel production branch.
 
 See the deployment guide before changing branches or production configuration.

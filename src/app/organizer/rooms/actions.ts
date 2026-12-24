@@ -19,14 +19,16 @@ export async function generateDraft(roomId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in again." };
-  const [{ data: participants, error: peopleError }, { data: exclusions, error: exclusionError }] = await Promise.all([
-    supabase.from("participants").select("id,nickname").eq("room_id", roomId).is("removed_at", null),
+  const [{ data: participants, error: peopleError }, { data: exclusions, error: exclusionError }, { data: room }] = await Promise.all([
+    supabase.from("participants").select("id,nickname,group_label").eq("room_id", roomId).is("removed_at", null),
     supabase.from("exclusions").select("giver_id,recipient_id").eq("room_id", roomId),
+    supabase.from("rooms").select("avoid_same_group").eq("id", roomId).maybeSingle(),
   ]);
   if (peopleError || exclusionError) return { error: "Couldn’t check the room constraints." };
   const exclusionSet = new Set((exclusions ?? []).map((row) => `${row.giver_id}:${row.recipient_id}`));
-  const mapping = makeSecretSantaDraw((participants ?? []).map((participant) => participant.id), exclusionSet);
-  if (!mapping) return { error: "No valid draw exists with the current exclusions. Remove a constraint or add participants, then try again." };
+  const groups = new Map((participants ?? []).map((participant) => [participant.id, participant.group_label]));
+  const mapping = makeSecretSantaDraw((participants ?? []).map((participant) => participant.id), exclusionSet, groups, room?.avoid_same_group ?? false);
+  if (!mapping) return { error: "No valid draw exists with the current exclusions and groups. Change a constraint or add participants, then try again." };
   const { error } = await supabase.rpc("organizer_save_draw", { p_room_id: roomId, p_mapping: mapping, p_lock: false });
   if (error) return { error: "The draw changed before it could be saved. Refresh and try again." };
   const names = new Map((participants ?? []).map((participant) => [participant.id, participant.nickname]));
