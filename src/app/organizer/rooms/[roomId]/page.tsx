@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { InvitationList, RoomActions } from "../room-actions";
 import { V2Controls } from "../v2-controls";
@@ -9,6 +10,7 @@ export const instant = false;
 export default async function OrganizerRoom({ params }: { params: Promise<{ roomId: string }> }) {
   const { roomId } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(roomId)) notFound();
+  await connection();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/organizer/sign-in");
